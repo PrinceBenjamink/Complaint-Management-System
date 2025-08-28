@@ -3,31 +3,39 @@ import java.io.*;
 
 public class ComplaintSystem {
     private static List<Complaint> complaints = new ArrayList<>();
+    private static List<User> users = new ArrayList<>();
     private static Scanner scanner = new Scanner(System.in);
     private static AdminService adminService = new AdminService();
-    private static final String FILE_NAME = "complaints.txt";
+    private static final String COMPLAINT_FILE = "complaints.txt";
+    private static final String USER_FILE = "users.txt";
 
     public static void main(String[] args) {
         loadComplaints();
+        loadUsers();
         System.out.println("=== Welcome to Complaint Resolution System ===");
 
         while (true) {
-            System.out.println("\n1. User Login");
-            System.out.println("2. Admin Login");
-            System.out.println("3. Exit");
+            System.out.println("\n1. User Registration");
+            System.out.println("2. User Login");
+            System.out.println("3. Admin Login");
+            System.out.println("4. Exit");
             System.out.print("Enter your choice: ");
             int choice = scanner.nextInt();
             scanner.nextLine();
 
             switch (choice) {
                 case 1:
-                    userMenu();
+                    registerUser();
                     break;
                 case 2:
-                    adminMenu();
+                    userLogin();
                     break;
                 case 3:
+                    adminLogin();
+                    break;
+                case 4:
                     saveComplaints();
+                    saveUsers();
                     System.out.println("Exiting system. Goodbye!");
                     System.exit(0);
                     break;
@@ -37,11 +45,43 @@ public class ComplaintSystem {
         }
     }
 
-    private static void userMenu() {
-        System.out.print("Enter your name: ");
-        String userName = scanner.nextLine();
-        User user = new User(userName, "USER");
 
+    private static void registerUser() {
+        System.out.print("Choose a username: ");
+        String username = scanner.nextLine();
+        System.out.print("Choose a password: ");
+        String password = scanner.nextLine();
+
+        for (User u : users) {
+            if (u.getUsername().equalsIgnoreCase(username)) {
+                System.out.println("Username already exists. Try a different one.");
+                return;
+            }
+        }
+
+        User newUser = new User(username, password, "USER");
+        users.add(newUser);
+        saveUsers();
+        System.out.println("User registered successfully!");
+    }
+
+    private static void userLogin() {
+        System.out.print("Enter username: ");
+        String username = scanner.nextLine();
+        System.out.print("Enter password: ");
+        String password = scanner.nextLine();
+
+        for (User u : users) {
+            if (u.getUsername().equalsIgnoreCase(username) && u.getPassword().equals(password)) {
+                System.out.println("Login successful. Welcome " + username + "!");
+                userMenu(u);
+                return;
+            }
+        }
+        System.out.println("Invalid username or password.");
+    }
+
+    private static void userMenu(User user) {
         while (true) {
             System.out.println("\n--- User Menu ---");
             System.out.println("1. Register Complaint");
@@ -67,7 +107,8 @@ public class ComplaintSystem {
         }
     }
 
-    private static void adminMenu() {
+
+    private static void adminLogin() {
         System.out.print("Enter admin username: ");
         String adminName = scanner.nextLine();
         System.out.print("Enter password: ");
@@ -111,6 +152,7 @@ public class ComplaintSystem {
         }
     }
 
+
     private static void registerComplaint(User user) {
         System.out.print("Enter complaint category (Service/Product/Billing): ");
         String category = scanner.nextLine();
@@ -119,7 +161,7 @@ public class ComplaintSystem {
         System.out.print("Enter priority (Low/Medium/High): ");
         String priority = scanner.nextLine();
 
-        Complaint complaint = new Complaint(user.getName(), category, description, priority);
+        Complaint complaint = new Complaint(user.getUsername(), category, description, priority);
         complaints.add(complaint);
         System.out.println("Complaint registered successfully! Your Complaint ID is: " + complaint.getId());
         saveComplaints();
@@ -129,31 +171,52 @@ public class ComplaintSystem {
         System.out.println("\n--- My Complaints ---");
         boolean found = false;
         for (Complaint c : complaints) {
-            if (c.getCustomerName().equalsIgnoreCase(user.getName())) {
+            if (c.getCustomerName().equalsIgnoreCase(user.getUsername())) {
                 System.out.println(c);
                 found = true;
             }
         }
         if (!found) {
-            System.out.println("No complaints found for " + user.getName());
+            System.out.println("No complaints found for " + user.getUsername());
         }
     }
 
+
     private static void loadComplaints() {
-        try (Scanner fileScanner = new Scanner(new File(FILE_NAME))) {
+        try (Scanner fileScanner = new Scanner(new File(COMPLAINT_FILE))) {
             while (fileScanner.hasNextLine()) {
                 String line = fileScanner.nextLine();
                 Complaint c = Complaint.fromFileString(line);
-                complaints.add(c);
+                if (c != null) complaints.add(c);
             }
-        } catch (Exception e) {}
+        } catch (Exception e) {
+        }
     }
 
     private static void saveComplaints() {
-        try (PrintWriter pw = new PrintWriter(new FileWriter(FILE_NAME))) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(COMPLAINT_FILE))) {
             for (Complaint c : complaints) pw.println(c.toFileString());
         } catch (Exception e) {
             System.out.println("Error saving complaints");
+        }
+    }
+
+    private static void loadUsers() {
+        try (Scanner fileScanner = new Scanner(new File(USER_FILE))) {
+            while (fileScanner.hasNextLine()) {
+                String line = fileScanner.nextLine();
+                User u = User.fromFileString(line);
+                if (u != null) users.add(u);
+            }
+        } catch (Exception e) {
+        }
+    }
+
+    private static void saveUsers() {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(USER_FILE))) {
+            for (User u : users) pw.println(u.toFileString());
+        } catch (Exception e) {
+            System.out.println("Error saving users");
         }
     }
 }

@@ -1,8 +1,8 @@
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class Complaint {
-    private static int idCounter = 1;
+    private static AtomicInteger idCounter = new AtomicInteger(1000);
+
     private int id;
     private String customerName;
     private String category;
@@ -10,67 +10,63 @@ public class Complaint {
     private String priority;
     private String status;
     private String assignedTo;
-    private String timestamp;
 
     public Complaint(String customerName, String category, String description, String priority) {
-        this.id = idCounter++;
+        this.id = idCounter.getAndIncrement();
         this.customerName = customerName;
         this.category = category;
         this.description = description;
         this.priority = priority;
         this.status = "Pending";
-        this.assignedTo = "Not Assigned";
-        this.timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        this.assignedTo = "Unassigned";
     }
 
-    // Getters and Setters
+    public Complaint(int id, String customerName, String category, String description,
+                     String priority, String status, String assignedTo) {
+        this.id = id;
+        this.customerName = customerName;
+        this.category = category;
+        this.description = description;
+        this.priority = priority;
+        this.status = status;
+        this.assignedTo = assignedTo;
+        if (id >= idCounter.get()) {
+            idCounter.set(id + 1);
+        }
+    }
+
     public int getId() { return id; }
     public String getCustomerName() { return customerName; }
     public String getCategory() { return category; }
     public String getDescription() { return description; }
     public String getPriority() { return priority; }
     public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
     public String getAssignedTo() { return assignedTo; }
+
+    public void setStatus(String status) { this.status = status; }
     public void setAssignedTo(String assignedTo) { this.assignedTo = assignedTo; }
-    public String getTimestamp() { return timestamp; }
 
     @Override
     public String toString() {
         return "Complaint ID: " + id +
-                "\nCustomer Name: " + customerName +
-                "\nCategory: " + category +
-                "\nDescription: " + description +
-                "\nPriority: " + priority +
-                "\nStatus: " + status +
-                "\nAssigned To: " + assignedTo +
-                "\nTimestamp: " + timestamp + "\n";
+               "\nCustomer: " + customerName +
+               "\nCategory: " + category +
+               "\nDescription: " + description +
+               "\nPriority: " + priority +
+               "\nStatus: " + status +
+               "\nAssigned To: " + assignedTo +
+               "\n-------------------------";
     }
 
-    // Convert complaint to a single line for file
     public String toFileString() {
-        return id + "|" + customerName + "|" + category + "|" + description + "|" +
-                priority + "|" + status + "|" + assignedTo + "|" + timestamp;
+        return id + "|" + customerName + "|" + category + "|" + description + "|" 
+               + priority + "|" + status + "|" + assignedTo;
     }
 
-    // Create complaint from file line
     public static Complaint fromFileString(String line) {
         String[] parts = line.split("\\|");
+        if (parts.length < 7) return null;
         int id = Integer.parseInt(parts[0]);
-        String customerName = parts[1];
-        String category = parts[2];
-        String description = parts[3];
-        String priority = parts[4];
-        String status = parts[5];
-        String assignedTo = parts[6];
-        String timestamp = parts[7];
-
-        Complaint c = new Complaint(customerName, category, description, priority);
-        c.id = id;
-        c.status = status;
-        c.assignedTo = assignedTo;
-        c.timestamp = timestamp;
-        if (id >= idCounter) idCounter = id + 1;
-        return c;
+        return new Complaint(id, parts[1], parts[2], parts[3], parts[4], parts[5], parts[6]);
     }
 }

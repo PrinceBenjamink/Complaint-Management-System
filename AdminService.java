@@ -17,7 +17,7 @@ public class AdminService {
     public void assignComplaint(List<Complaint> complaints) {
         System.out.print("Enter Complaint ID to assign: ");
         int id = scanner.nextInt();
-        scanner.nextLine(); // consume newline
+        scanner.nextLine(); 
         Complaint complaint = findComplaintById(complaints, id);
         if (complaint != null) {
             System.out.print("Enter staff name to assign: ");
@@ -46,9 +46,16 @@ public class AdminService {
     }
 
     public void filterComplaints(List<Complaint> complaints) {
-        System.out.println("Filter by: 1. Status  2. Priority  3. Category");
+        System.out.println("Filter by:");
+        System.out.println("1. Status");
+        System.out.println("2. Priority");
+        System.out.println("3. Category");
+        System.out.println("4. Assigned To (by staff name)");
+        System.out.println("5. Assigned / Not Assigned");
+        System.out.print("Enter your choice: ");
         int choice = scanner.nextInt();
-        scanner.nextLine(); // consume newline
+        scanner.nextLine(); 
+
         switch (choice) {
             case 1:
                 System.out.print("Enter status to filter: ");
@@ -73,6 +80,28 @@ public class AdminService {
                 String category = scanner.nextLine();
                 for (Complaint c : complaints) {
                     if (c.getCategory().equalsIgnoreCase(category)) {
+                        System.out.println(c);
+                    }
+                }
+                break;
+            case 4:
+                System.out.print("Enter staff name to filter: ");
+                String staff = scanner.nextLine();
+                for (Complaint c : complaints) {
+                    if (c.getAssignedTo() != null && c.getAssignedTo().equalsIgnoreCase(staff)) {
+                        System.out.println(c);
+                    }
+                }
+                break;
+            case 5:
+                System.out.println("1. Show only Assigned complaints");
+                System.out.println("2. Show only Not Assigned complaints");
+                int subChoice = scanner.nextInt();
+                scanner.nextLine();
+                for (Complaint c : complaints) {
+                    if (subChoice == 1 && c.getAssignedTo() != null && !c.getAssignedTo().equalsIgnoreCase("Unassigned")) {
+                        System.out.println(c);
+                    } else if (subChoice == 2 && (c.getAssignedTo() == null || c.getAssignedTo().equalsIgnoreCase("Unassigned"))) {
                         System.out.println(c);
                     }
                 }

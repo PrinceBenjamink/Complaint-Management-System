@@ -1,19 +1,30 @@
 public class User {
-    private String name;
-    private String role;
+    private String username;
+    private String password;
+    private String role; 
 
-    public User(String name, String role) {
-        this.name = name;
+    public User(String username, String password, String role) {
+        this.username = username;
+        this.password = password;
         this.role = role.toUpperCase();
     }
 
-    public String getName() { return name; }
+    public String getUsername() { return username; }
+    public String getPassword() { return password; }
     public String getRole() { return role; }
-    public void setName(String name) { this.name = name; }
-    public void setRole(String role) { this.role = role.toUpperCase(); }
 
     @Override
     public String toString() {
-        return "User Name: " + name + "\nRole: " + role;
+        return "Username: " + username + " | Role: " + role;
+    }
+
+    public String toFileString() {
+        return username + "|" + password + "|" + role;
+    }
+
+    public static User fromFileString(String line) {
+        String[] parts = line.split("\\|");
+        if (parts.length < 3) return null;
+        return new User(parts[0], parts[1], parts[2]);
     }
 }
